@@ -13,7 +13,7 @@
 @font-face{font-family:'Alegreya Sans';src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{color-scheme:dark;--bg:#151a1e;--up:#2b343a;--line:#4a565e;--ink:#f1efe6;--dim:#c0c9cb;--go:#5fd08a;--bad:#ff8a78;--paper:#e9dfc3;--pi:#2a2417;--pd:#695c3e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .025' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='7' lighting-color='%23303b43'%3E%3CfeDistantLight azimuth='235' elevation='48'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23s)'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font-variant-numeric:lining-nums;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .025' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='7' lighting-color='%23303b43'%3E%3CfeDistantLight azimuth='235' elevation='48'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23s)'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 main{max-width:720px;margin:auto;padding:18px 16px 40px}
 h1,h2{font-family:"Uncial Antiqua",Georgia,serif;line-height:1.12;margin:0;font-weight:400;color:#f0e6c8;text-shadow:0 -1px 0 #000,0 2px 5px #000a}
 h1{font-size:32px}h2{font-size:22px;margin:32px 0 10px}p{margin:6px 0}
@@ -38,12 +38,12 @@ button:disabled{opacity:.4;cursor:default}
 .st .n{flex:1}.st b{display:block;font-size:20px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st small{font-size:15px;color:var(--dim)}
 .sp{display:flex;align-items:center;flex:none}.sp button{width:50px;height:50px;padding:0;font-size:26px;line-height:1}
-.sp output{width:42px;text-align:center;font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+.sp output{width:42px;text-align:center;font-size:27px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
 .ed{flex-wrap:wrap}.ed .n{flex:1 0 100%}.ed .sp{flex:1}.ed .sp button{width:44px;height:44px}.ed .sp output{width:32px}.ed .sp i{font-style:normal;font-size:14px;color:var(--dim);display:block}
 .sum{padding:12px 0;border-top:1px solid var(--line)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 12px;display:flex;gap:8px;z-index:2}.foot .go{flex:1}
 .paper{background:var(--paper);color:var(--pi);border-radius:3px;padding:6px 4px 10px;margin:0 -8px}
-.paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:lining-nums tabular-nums}
 .paper th{font-size:14px;padding:8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:2px solid var(--pi)}
 .paper th:first-child,.paper td:first-child{width:44px}
 .paper td{text-align:center;padding:3px 0;border-bottom:1px solid #cbbd95;height:46px;line-height:1.1}
@@ -51,7 +51,7 @@ button:disabled{opacity:.4;cursor:default}
 .paper button{box-shadow:none!important;width:40px;padding:0;background:none;border:0;color:var(--pi);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .paper :focus-visible{outline-color:#17683a}
 .paper .now td{background:#d8ca9f}.lead{color:#17683a}
-.rk{display:grid;grid-template-columns:32px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:20px}.rk b:last-child{font-variant-numeric:tabular-nums}
+.rk{display:grid;grid-template-columns:32px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:20px}.rk b:last-child{font-variant-numeric:lining-nums tabular-nums}
 .hi{padding:8px 0;border-top:1px solid var(--line)}.hi .f{text-align:left;border:0;background:none;padding:4px 0}.hi small{font-size:15px;color:var(--dim);display:block}
 details{border-top:1px solid var(--line);margin-top:28px}summary{padding:14px 0;font-weight:700;cursor:pointer}li{margin:6px 0}ul{padding-left:20px;margin:0}
 #sv{font-size:14px;margin-top:18px}
@@ -65,6 +65,8 @@ button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 5p
 .hero{display:block;width:calc(100% + 32px);height:215px;margin:-18px -16px 8px;-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
 .st{background:#0d1215b8;border:0;border-radius:9px;padding:8px;margin-bottom:7px;gap:9px;box-shadow:inset 3px 0 0 var(--c),0 1px 0 #ffffff14}
 .ed .gl+.n{flex:1 0 calc(100% - 49px)}.ed .sp{flex:1 0 40%}.ed .sp button{width:40px}.ed .sp output{width:28px}.ed .sp i{font-size:13px;margin-right:auto}
+.ok{color:var(--go)}.an{flex:none;width:36px;text-align:center;font-size:23px;font-weight:700;line-height:1.05;color:var(--c)}.an small{display:block;font-size:13px;font-weight:400}
+.lv{gap:7px}.lv .gl{width:34px;height:40px}.lv .sp button{width:46px}.lv .sp output{width:34px}.lv b{font-size:18px}
 .sum{border:0;font-size:18px}
 .foot{background:none}.foot button:disabled{opacity:1;filter:grayscale(1) brightness(.6)}
 .paper{background:radial-gradient(120% 60% at 50% 45%,#f0e6c9,#dfcfa3 75%,#c4ac74);box-shadow:0 6px 18px #000b,inset 0 0 22px #7a561f66;border-radius:3px 9px 4px 11px/9px 4px 12px 3px}
@@ -164,6 +166,7 @@ function sheet(g){
     h+=`<tr class="${r&&!r.d?'now':''}"><td>${r&&r.d?`<button data-a="edit" data-p="${i}" id="e${i}" aria-label="Runde ${i+1} korrigieren">${i+1}</button>`:i+1}</td>`+g.names.map((_,p)=>!r?'<td></td>':r.d?`<td class="${r.b[p]===r.w[p]?'':'no'}"><b>${num(T[p])}</b><span>${r.w[p]} / ${r.b[p]}</span></td>`:`<td><span>${r.b[p]<0?'':'sagt '+r.b[p]}</span></td>`).join('')+'</tr>'}
   return h+`</tbody></table></div><p class="dim">Gross der Punktestand, klein gemachte / angesagte Stiche. Rundenzahl antippen zum Korrigieren.</p>`;
 }
+const live=(d,z)=>d===0?'<span class="ok">passt</span>':d>0?z?`<span class="bad">${d} zu wenig</span>`:`noch ${d}`:`<span class="bad">${-d} zu viel</span>`;
 const rank=(g)=>{const t=totals(g);return g.names.map((n,p)=>({n,p,t:t[p],r:1+t.filter(x=>x>t[p]).length})).sort((a,b)=>b.t-a.t)};
 
 function game(){
@@ -180,11 +183,11 @@ ${R.map(x=>`<div class="rk" style="--c:${C[x.p]}"><span class="dim">${x.r}.</spa
   const order=g.names.map((_,j)=>(D+1+j)%n),open=a.some(x=>x<0);
   let ok=!open,msg;
   if(bid){const df=s-k;msg=`Angesagt: ${s} von ${k}`+(open?'':df===0?', geht genau auf':df>0?`, ${df} zu viel`:`, ${-df} zu wenig`);if(g.plus&&!open&&df===0){ok=false;msg+='. Letzte Ansage ändern (Plus/Minus Eins).'}}
-  else{msg=`Gemacht: ${s} von ${k}`+(s===k?'':s>k?`, ${s-k} zu viel`:`, ${k-s} fehlen noch`);ok=ok&&s===k}
+  else{msg=s===k?'Alle Stiche vergeben':s>k?`${s-k} Stiche zu viel vergeben`:`Stich ${s+1} von ${k} läuft`;ok=ok&&s===k}
   app.innerHTML=`<div class="row top"><h1 class="f">Runde ${k} <span class="dim" style="font-size:22px">von ${N}</span></h1></div>
 <p>${esc(g.names[D])} gibt ${k} ${k>1?'Karten':'Karte'} pro Person.${k===N?' Letzte Runde: kein Trumpf.':''}</p>
-<h2 style="margin-top:14px">${bid?'Wer sagt wie viele Stiche an?':'Wer hat wie viele gemacht?'}</h2>
-${order.map(p=>`<div class="st" style="--c:${C[p]}">${chip(p)}<div class="n"><b>${esc(g.names[p])}</b><small>${bid?num(t[p])+' Punkte':`sagte ${r.b[p]}, <span class="${r.b[p]===r.w[p]?'':'bad'}">${r.b[p]===r.w[p]?'+':''}${num(pts(r.b[p],r.w[p]))}</span>`}</small></div>${step(bid?'b':'w',p,a[p],k)}</div>`).join('')}
+<h2 style="margin-top:14px">${bid?'Wer sagt wie viele Stiche an?':'Pro Stich + antippen'}</h2>
+${order.map(p=>`<div class="st${bid?'':' lv'}" style="--c:${C[p]}">${chip(p)}<div class="n"><b>${esc(g.names[p])}</b><small>${bid?num(t[p])+' Punkte':live(r.b[p]-r.w[p],s===k)}</small></div>${bid?'':`<div class="an"><small>sagt</small>${r.b[p]}</div>`}${step(bid?'b':'w',p,a[p],bid||s<k?k:a[p])}</div>`).join('')}
 <div class="sum ${!ok&&!open?'bad':'dim'}" role="status">${msg}</div>
 <div class="foot"><button data-a="back" id="back" ${k===1&&bid?'disabled':''}>Zurück</button><button class="go" data-a="next" id="next" ${ok?'':'disabled'}>${bid?'Ansagen fertig':k===N?'Spiel abschliessen':'Runde werten'}</button></div>
 ${sheet(g)}<div class="row" style="flex-wrap:wrap;margin-top:14px">${k>1?`<button data-a="stop" id="stop">${ask==='stop'?'Wirklich beenden?':'Spiel vorzeitig beenden'}</button>`:''}<button data-a="new" id="new">Neues Spiel</button></div>`;
@@ -214,7 +217,7 @@ document.addEventListener('click',e=>{
   else if(a==='step'){const k=edit?edit.i+1:g.rounds.length,r=edit?edit.r:g.rounds[k-1],q=r[b.dataset.k],o=q[p];
     q[p]=Math.min(k,Math.max(0,(o<0?0:o)+ +b.dataset.d));if(!edit)save(g)}
   else if(a==='next'){const k=g.rounds.length,r=g.rounds[k-1];
-    if(r.s==='bid'){r.s='won';r.w=[...r.b]}
+    if(r.s==='bid'){r.s='won';r.w=r.w.map(x=>Math.max(0,x))}
     else{r.d=true;if(k===max(g))g.end=true;else g.rounds.push(newRound(g.names.length))}
     save(g);up=true}
   else if(a==='back'){const r=g.rounds[g.rounds.length-1];
