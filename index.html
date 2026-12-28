@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wizard-Block</title>
+<meta name="description" content="Digitaler Punkteblock für das Kartenspiel Wizard mit 3 bis 6 Spielern. Man trägt pro Runde die angesagten und gemachten Stiche ein, die Seite rechnet Punkte und Rangliste aus und merkt sich frühere Spiele. Dunkler Schieferstein, leuchtende Runen in Blau, Rot, Grün und Gelb, Pergamentblatt als Tabelle. Auch: Block der Wahrheit, Punktezähler, Scoreboard, Stiche zählen.">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#151a1e">
+<style>
+@font-face{font-family:'Uncial Antiqua';src:url(fonts/uncial-antiqua-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Alegreya Sans';src:url(fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Alegreya Sans';src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#151a1e;--up:#2b343a;--line:#4a565e;--ink:#f1efe6;--dim:#c0c9cb;--go:#5fd08a;--bad:#ff8a78;--paper:#e9dfc3;--pi:#2a2417;--pd:#695c3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .025' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='7' lighting-color='%23303b43'%3E%3CfeDistantLight azimuth='235' elevation='48'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23s)'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:18px 16px 40px}
+h1,h2{font-family:"Uncial Antiqua",Georgia,serif;line-height:1.12;margin:0;font-weight:400;color:#f0e6c8;text-shadow:0 -1px 0 #000,0 2px 5px #000a}
+h1{font-size:32px}h2{font-size:22px;margin:32px 0 10px}p{margin:6px 0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--up);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.go{background:var(--go);color:#0d2416;border-color:var(--go);font-weight:700;width:100%;min-height:54px;font-size:19px}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.row{display:flex;gap:8px;align-items:center}.row>.f{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.pl{margin-bottom:8px}.pl input[type=text]{width:100%;height:48px;font-size:18px;background:var(--up);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.pl button{padding:0;width:44px;flex:none}
+.deal{flex:none;padding:0 10px!important;width:auto!important}
+.deal[aria-pressed=true]{background:var(--paper);color:var(--pi);border-color:var(--paper);font-weight:700}
+.opt{display:flex;gap:12px;align-items:flex-start;margin:16px 0;cursor:pointer}.opt input{width:24px;height:24px;flex:none;accent-color:var(--go);margin:2px 0}
+.top{align-items:flex-end;margin-bottom:10px}
+.st{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--line)}
+.st .n{flex:1}.st b{display:block;font-size:20px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st small{font-size:15px;color:var(--dim)}
+.sp{display:flex;align-items:center;flex:none}.sp button{width:50px;height:50px;padding:0;font-size:26px;line-height:1}
+.sp output{width:42px;text-align:center;font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+.ed{flex-wrap:wrap}.ed .n{flex:1 0 100%}.ed .sp{flex:1}.ed .sp button{width:44px;height:44px}.ed .sp output{width:32px}.ed .sp i{font-style:normal;font-size:14px;color:var(--dim);display:block}
+.sum{padding:12px 0;border-top:1px solid var(--line)}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:8px 0 12px;display:flex;gap:8px;z-index:2}.foot .go{flex:1}
+.paper{background:var(--paper);color:var(--pi);border-radius:3px;padding:6px 4px 10px;margin:0 -8px}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.paper th{font-size:14px;padding:8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:2px solid var(--pi)}
+.paper th:first-child,.paper td:first-child{width:44px}
+.paper td{text-align:center;padding:3px 0;border-bottom:1px solid #cbbd95;height:46px;line-height:1.1}
+.paper td b{display:block;font-size:18px}.paper td span{font-size:13px;color:var(--pd)}.paper .no span{color:#a3200f}
+.paper button{box-shadow:none!important;width:40px;padding:0;background:none;border:0;color:var(--pi);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.paper :focus-visible{outline-color:#17683a}
+.paper .now td{background:#d8ca9f}.lead{color:#17683a}
+.rk{display:grid;grid-template-columns:32px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:20px}.rk b:last-child{font-variant-numeric:tabular-nums}
+.hi{padding:8px 0;border-top:1px solid var(--line)}.hi .f{text-align:left;border:0;background:none;padding:4px 0}.hi small{font-size:15px;color:var(--dim);display:block}
+details{border-top:1px solid var(--line);margin-top:28px}summary{padding:14px 0;font-weight:700;cursor:pointer}li{margin:6px 0}ul{padding-left:20px;margin:0}
+#sv{font-size:14px;margin-top:18px}
+button{background:linear-gradient(#39444b,#242c31);border-color:#0b0e10;box-shadow:inset 0 1px 0 #6a7880,0 2px 4px #0008}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 5px #000a}
+.go{background:linear-gradient(#6fe39b,#2fa862);border-color:#0c3a20;box-shadow:inset 0 1px 0 #c5ffd9,0 3px 8px #000a}
+.gl{width:40px;height:44px;flex:none;border-radius:12px 14px 7px 8px;background:#0c1013;box-shadow:inset 0 2px 5px #000,0 1px 0 #59666e;padding:7px 5px;color:var(--c)}
+.gl svg,.gi svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.gi{position:absolute;left:10px;top:11px;width:26px;color:var(--c);pointer-events:none}
+.pl .f{position:relative}.pl input[type=text]{padding-left:44px;background:#0c1013cc;border-color:#0b0e10;box-shadow:inset 0 2px 6px #000,0 1px 0 #59666e}
+.hero{display:block;width:calc(100% + 32px);height:215px;margin:-18px -16px 8px;-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
+.st{background:#0d1215b8;border:0;border-radius:9px;padding:8px;margin-bottom:7px;gap:9px;box-shadow:inset 3px 0 0 var(--c),0 1px 0 #ffffff14}
+.ed .gl+.n{flex:1 0 calc(100% - 49px)}.ed .sp{flex:1 0 40%}.ed .sp button{width:40px}.ed .sp output{width:28px}.ed .sp i{font-size:13px;margin-right:auto}
+.sum{border:0;font-size:18px}
+.foot{background:none}.foot button:disabled{opacity:1;filter:grayscale(1) brightness(.6)}
+.paper{background:radial-gradient(120% 60% at 50% 45%,#f0e6c9,#dfcfa3 75%,#c4ac74);box-shadow:0 6px 18px #000b,inset 0 0 22px #7a561f66;border-radius:3px 9px 4px 11px/9px 4px 12px 3px}
+.paper th{border-bottom-color:#5a4520}.paper th i{display:block;width:22px;margin:0 auto 2px;color:var(--k)}.paper th i svg{display:block}.paper th{color:var(--k)}.paper .lead{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.paper td{border-bottom-color:#b79f6a}.paper .now td{background:#b9995633}
+.rk{background:#0d1215b8;border:0;border-radius:9px;margin-bottom:7px;padding:9px 12px;grid-template-columns:26px 40px 1fr auto;align-items:center;box-shadow:inset 3px 0 0 var(--c)}
+.hi .f{box-shadow:none}
+</style>
+<main>
+<div id="app"></div>
+<section id="hist"></section>
+<details><summary>Regeln kurz</summary>
+<ul>
+<li>60 Karten: 1 bis 13 in vier Farben, dazu 4 Zauberer und 4 Narren.</li>
+<li>Runde 1 hat eine Karte pro Person, danach jede Runde eine mehr. Zu dritt 20 Runden, zu viert 15, zu fünft 12, zu sechst 10.</li>
+<li>Nach dem Geben wird die nächste Karte aufgedeckt: Ihre Farbe ist Trumpf. Narr: kein Trumpf. Zauberer: Wer gibt, wählt die Farbe. In der letzten Runde gibt es keinen Trumpf.</li>
+<li>Links vom Geber wird zuerst angesagt und ausgespielt. Farbe muss bedient werden, Zauberer und Narren gehen immer.</li>
+<li>Den Stich holt der erste Zauberer, sonst der höchste Trumpf, sonst die höchste Karte der angespielten Farbe.</li>
+<li>Richtig angesagt: 20 Punkte plus 10 pro Stich. Daneben: 10 Punkte Abzug pro Stich Abweichung.</li>
+</ul></details>
+<p id="sv" class="dim" role="status"></p>
+<p class="dim" style="font-size:14px">Privates Fanprojekt, nicht von AMIGO. Namen und Punkte bleiben auf deinem Gerät.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),K='wizblock1',app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>n<0?'−'+-n:''+n,cp=o=>JSON.parse(JSON.stringify(o)),sum=a=>a.reduce((x,y)=>x+Math.max(0,y),0);
+const pts=(b,w)=>b===w?20+10*w:-10*Math.abs(b-w);
+let G={},dirty={},db=null,busy=false,timer=0,touched=false,ask='',edit=null,cur='',view='setup';
+let draft={names:['','','',''],dealer:0,plus:false};
+try{const s=JSON.parse(localStorage.getItem(K));if(s){G=s.G||{};dirty=s.dirty||{}}}catch(e){}
+
+const GL=['M4 18V8l4 4 4-7 4 7 4-4v10z','M6 4h12v6H6zM12 10v11','M12 22V9M12 2c7 6 7 11 0 16-7-5-7-10 0-16z','M2 20l7-13 4 7 3-4 6 10z','M15 3a9 9 0 1 0 6 12A8 8 0 0 1 15 3z','M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z'];
+const C=['#6b9dff','#ff6f60','#4fd184','#f5cb3d','#c79bff','#e6ecee'],CP=['#1f4fae','#a3200f','#17683a','#7d5a00','#6b35a8','#3a4246'];
+const gl=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${GL[p]}"/></svg>`;
+const chip=p=>`<div class="gl">${gl(p)}</div>`;
+const stone=(x,y,w,h,p)=>`<g transform="translate(${x} ${y})"><path d="M0 ${h}L${w*.07} ${h*.2}Q${w*.2} 0 ${w*.55} ${h*.02}Q${w*.9} ${h*.05} ${w*.94} ${h*.25}L${w} ${h}z" fill="#46535c"/><path d="M${w*.7} ${h*.03}Q${w*.9} ${h*.05} ${w*.94} ${h*.25}L${w} ${h}H${w*.8}z" fill="#2a343b"/><path d="M${w*.07} ${h*.2}Q${w*.2} 0 ${w*.55} ${h*.02}" fill="none" stroke="#93a3ad" stroke-width="2"/><g transform="translate(${w*.44-17} ${h*.4-17}) scale(1.42)" fill="none" stroke="${C[p]}" stroke-linejoin="round" stroke-linecap="round"><path d="${GL[p]}" stroke-width="7" opacity=".16"/><path d="${GL[p]}" stroke-width="4.4" opacity=".25"/><path d="${GL[p]}" stroke-width="2"/></g></g>`;
+const hero=`<svg class="hero" viewBox="0 0 392 215" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop offset="0" stop-color="#0c1230"/><stop offset=".7" stop-color="#34506b"/><stop offset="1" stop-color="#6d8790"/></linearGradient><linearGradient id="fo" x2="0" y2="1"><stop offset="0" stop-color="#1a2126" stop-opacity="0"/><stop offset="1" stop-color="#1c2328"/></linearGradient></defs>
+<rect x="-400" width="1200" height="215" fill="url(#sk)"/><circle cx="196" cy="62" r="44" fill="#f3ecd0" opacity=".12"/><circle cx="196" cy="62" r="31" fill="#f3ecd0"/><circle cx="186" cy="55" r="6" fill="#d9cfa9"/><circle cx="206" cy="71" r="4" fill="#d9cfa9"/>
+<g fill="#dfe8ee"><circle cx="40" cy="28" r="1.5"/><circle cx="92" cy="46" r="1"/><circle cx="128" cy="18" r="1.5"/><circle cx="268" cy="24" r="1.3"/><circle cx="318" cy="44" r="1"/><circle cx="356" cy="20" r="1.6"/></g>
+<path d="M-400 150L-60 100 30 128 96 96 170 138 250 104 330 134 400 98 800 150V215H-400z" fill="#2b4257"/><path d="M-400 176Q90 138 196 160T800 170V215H-400z" fill="#1d2b34"/>
+${stone(28,72,66,122,0)}${stone(298,74,66,120,3)}${stone(112,98,62,108,1)}${stone(214,96,62,110,2)}<rect x="-400" y="150" width="1200" height="66" fill="url(#fo)"/></svg>`;
+const max=g=>60/g.names.length|0;
+const totals=(g,upto=99)=>g.names.map((_,p)=>g.rounds.slice(0,upto).reduce((s,r)=>s+(r.d?pts(r.b[p],r.w[p]):0),0));
+const list=()=>Object.values(G).sort((a,b)=>b.c-a.c);
+const newRound=n=>({b:Array(n).fill(-1),w:Array(n).fill(-1),s:'bid',d:false});
+const fresh=()=>{const l=list()[0];if(l)draft={names:[...l.names],dealer:(l.dealer+1)%l.names.length,plus:!!l.plus}};
+const resume=()=>{const l=list().find(g=>!g.end);if(l){cur=l.id;view='game'}else{fresh();view='setup'}};
+
+// Speichern: sofort auf dem Gerät, danach in die Datenbank
+const local=()=>{try{localStorage.setItem(K,JSON.stringify({G,dirty}))}catch(e){}};
+const status=t=>{$('sv').textContent=t};
+function save(g){if(g){g.t=Date.now();dirty[g.id]=1}local();clearTimeout(timer);timer=setTimeout(pump,400)}
+async function pump(){
+  if(!db||busy)return;const id=Object.keys(dirty)[0];if(!id)return;busy=true;
+  const g=G[id],t=g&&g.t;
+  try{
+    if(g)await db.doc('games/'+id).set(cp(g));else await db.doc('games/'+id).delete();
+    if((G[id]&&G[id].t)===t)delete dirty[id];
+    local();status('Gespeichert');busy=false;pump();
+  }catch(e){busy=false;status('Im Moment nur auf diesem Gerät gespeichert');clearTimeout(timer);timer=setTimeout(pump,15000)}
+}
+function merge(snap){
+  const seen={};let ch=false;
+  for(const d of snap.docs){const r=cp(d.data());if(!r||!Array.isArray(r.names)||!Array.isArray(r.rounds))continue;seen[r.id]=1;
+    const m=G[r.id];if(!m){if(!dirty[r.id]){G[r.id]=r;ch=true}}
+    else if(r.t>m.t){G[r.id]=r;delete dirty[r.id];ch=true}}
+  if(!(snap.metadata&&snap.metadata.fromCache))for(const id in G)if(!seen[id]&&!dirty[id]&&G[id].t<Date.now()-15000){delete G[id];ch=true}
+  if(ch){local();if(view==='game'&&!G[cur])resume();else if(view==='setup'&&!touched)resume();
+    if(view==='setup'&&touched)hist();else draw()}
+  if(!Object.keys(dirty).length)status('Gespeichert');
+  pump();
+}
+
+const step=(k,p,v,r,l)=>`<div class="sp">${l?`<i>${l}</i>`:''}<button id="${k}${p}m" data-a="step" data-k="${k}" data-p="${p}" data-d="-1" aria-label="weniger" ${v===0?'disabled':''}>−</button><output>${v<0?'–':v}</output><button id="${k}${p}p" data-a="step" data-k="${k}" data-p="${p}" data-d="1" aria-label="mehr" ${v>=r?'disabled':''}>+</button></div>`;
+
+function setup(){
+  const d=draft,n=d.names.length;
+  app.innerHTML=`${hero}
+<h1>Neues Spiel</h1>
+<p class="dim">Namen im Uhrzeigersinn eintragen und antippen, wer zuerst gibt.</p>
+${d.names.map((x,i)=>`<div class="row pl"><div class="f" style="--c:${C[i]}"><span class="gi">${gl(i)}</span><input type="text" id="n${i}" data-n="${i}" maxlength="14" autocomplete="off" aria-label="Name ${i+1}" placeholder="Spieler ${i+1}" value="${esc(x)}"></div>
+<button class="deal" id="d${i}" data-a="deal" data-p="${i}" aria-pressed="${d.dealer===i}">Gibt</button>
+<button id="u${i}" data-a="up" data-p="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button>
+<button id="x${i}" data-a="rm" data-p="${i}" aria-label="entfernen" ${n>3?'':'disabled'}>×</button></div>`).join('')}
+${n<6?'<button data-a="add" id="add">Person hinzufügen</button>':''}
+<label class="opt"><input type="checkbox" id="plus" ${d.plus?'checked':''}><span><b>Variante Plus/Minus Eins</b><br><span class="dim">Die Ansagen dürfen zusammen nicht genau aufgehen.</span></span></label>
+<button class="go" data-a="start" id="start">${n} Spieler, ${60/n} Runden: Los</button>`;
+}
+
+function sheet(g){
+  const t=totals(g),top=Math.max(...t),any=g.rounds.some(r=>r.d);
+  let h=`<h2>Block</h2><div class="paper"><table><thead><tr><th>Rd.</th>${g.names.map((n,p)=>`<th class="${any&&t[p]===top?'lead':''}" style="--k:${CP[p]}"><i>${gl(p)}</i>${esc(n)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<max(g);i++){const r=g.rounds[i];if(!r&&g.end)break;
+    const T=r&&r.d?totals(g,i+1):0;
+    h+=`<tr class="${r&&!r.d?'now':''}"><td>${r&&r.d?`<button data-a="edit" data-p="${i}" id="e${i}" aria-label="Runde ${i+1} korrigieren">${i+1}</button>`:i+1}</td>`+g.names.map((_,p)=>!r?'<td></td>':r.d?`<td class="${r.b[p]===r.w[p]?'':'no'}"><b>${num(T[p])}</b><span>${r.w[p]} / ${r.b[p]}</span></td>`:`<td><span>${r.b[p]<0?'':'sagt '+r.b[p]}</span></td>`).join('')+'</tr>'}
+  return h+`</tbody></table></div><p class="dim">Gross der Punktestand, klein gemachte / angesagte Stiche. Rundenzahl antippen zum Korrigieren.</p>`;
+}
+const rank=(g)=>{const t=totals(g);return g.names.map((n,p)=>({n,p,t:t[p],r:1+t.filter(x=>x>t[p]).length})).sort((a,b)=>b.t-a.t)};
+
+function game(){
+  const g=G[cur],n=g.names.length;
+  if(edit){const {i,r}=edit,k=i+1,s=sum(r.w),ok=s===k;
+    app.innerHTML=`<h1>Runde ${k} korrigieren</h1><p class="dim">Es gab ${k} ${k>1?'Stiche':'Stich'}.</p>
+${g.names.map((x,p)=>`<div class="st ed" style="--c:${C[p]}">${chip(p)}<div class="n"><b>${esc(x)}</b><small>${num(pts(r.b[p],r.w[p]))} Punkte</small></div>${step('b',p,r.b[p],k,'sagt')}${step('w',p,r.w[p],k,'macht')}</div>`).join('')}
+<div class="sum ${ok?'dim':'bad'}">Gemacht: ${s} von ${k}</div><div class="foot"><button data-a="cancel" id="cancel">Abbrechen</button><button class="go" data-a="saveedit" id="se" ${ok?'':'disabled'}>Speichern</button></div>`;return}
+  if(g.end){const R=rank(g),w=R.filter(x=>x.r===1).map(x=>esc(x.n));
+    app.innerHTML=`<h1>${w.join(' und ')} ${w.length>1?'gewinnen':'gewinnt'}</h1><p class="dim">Nach ${g.rounds.filter(r=>r.d).length} Runden</p>
+${R.map(x=>`<div class="rk" style="--c:${C[x.p]}"><span class="dim">${x.r}.</span>${chip(x.p)}<b>${esc(x.n)}</b><b>${num(x.t)}</b></div>`).join('')}
+<div class="foot"><button class="go" data-a="new" id="new">Neues Spiel</button></div>${sheet(g)}`;return}
+  const k=g.rounds.length,r=g.rounds[k-1],N=max(g),D=(g.dealer+k-1)%n,bid=r.s==='bid',t=totals(g),a=bid?r.b:r.w,s=sum(a);
+  const order=g.names.map((_,j)=>(D+1+j)%n),open=a.some(x=>x<0);
+  let ok=!open,msg;
+  if(bid){const df=s-k;msg=`Angesagt: ${s} von ${k}`+(open?'':df===0?', geht genau auf':df>0?`, ${df} zu viel`:`, ${-df} zu wenig`);if(g.plus&&!open&&df===0){ok=false;msg+='. Letzte Ansage ändern (Plus/Minus Eins).'}}
+  else{msg=`Gemacht: ${s} von ${k}`+(s===k?'':s>k?`, ${s-k} zu viel`:`, ${k-s} fehlen noch`);ok=ok&&s===k}
+  app.innerHTML=`<div class="row top"><h1 class="f">Runde ${k} <span class="dim" style="font-size:22px">von ${N}</span></h1></div>
+<p>${esc(g.names[D])} gibt ${k} ${k>1?'Karten':'Karte'} pro Person.${k===N?' Letzte Runde: kein Trumpf.':''}</p>
+<h2 style="margin-top:14px">${bid?'Wer sagt wie viele Stiche an?':'Wer hat wie viele gemacht?'}</h2>
+${order.map(p=>`<div class="st" style="--c:${C[p]}">${chip(p)}<div class="n"><b>${esc(g.names[p])}</b><small>${bid?num(t[p])+' Punkte':`sagte ${r.b[p]}, <span class="${r.b[p]===r.w[p]?'':'bad'}">${r.b[p]===r.w[p]?'+':''}${num(pts(r.b[p],r.w[p]))}</span>`}</small></div>${step(bid?'b':'w',p,a[p],k)}</div>`).join('')}
+<div class="sum ${!ok&&!open?'bad':'dim'}" role="status">${msg}</div>
+<div class="foot"><button data-a="back" id="back" ${k===1&&bid?'disabled':''}>Zurück</button><button class="go" data-a="next" id="next" ${ok?'':'disabled'}>${bid?'Ansagen fertig':k===N?'Spiel abschliessen':'Runde werten'}</button></div>
+${sheet(g)}<div class="row" style="flex-wrap:wrap;margin-top:14px">${k>1?`<button data-a="stop" id="stop">${ask==='stop'?'Wirklich beenden?':'Spiel vorzeitig beenden'}</button>`:''}<button data-a="new" id="new">Neues Spiel</button></div>`;
+}
+function hist(){
+  const l=list().filter(g=>!(view==='game'&&g.id===cur));
+  $('hist').innerHTML=l.length&&!edit?`<h2>${view==='game'?'Andere':'Bisherige'} Spiele</h2>`+l.slice(0,30).map(g=>{const R=rank(g)[0];return `<div class="row hi"><button class="f" data-a="open" data-id="${esc(g.id)}">${g.end?`${esc(R.n)} mit ${num(R.t)} Punkten`:`Läuft, Runde ${g.rounds.length}`}<small>${new Date(g.c).toLocaleDateString('de-CH')}, ${g.names.map(esc).join(', ')}</small></button><button data-a="del" data-id="${esc(g.id)}">${ask===g.id?'Sicher?':'Löschen'}</button></div>`}).join(''):'';
+}
+function draw(){
+  const f=document.activeElement&&document.activeElement.id;
+  if(view==='game'&&G[cur])game();else{view='setup';setup()}
+  hist();if(f&&$(f))$(f).focus({preventScroll:true});
+}
+
+document.addEventListener('input',e=>{if(e.target.dataset.n){touched=true;draft.names[e.target.dataset.n]=e.target.value}});
+document.addEventListener('change',e=>{if(e.target.id==='plus'){touched=true;draft.plus=e.target.checked}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a,p=+b.dataset.p,g=G[cur],d=draft,was=ask;ask='';let up=false;
+  if(view==='setup')touched=true;
+  if(a==='deal')d.dealer=p;
+  else if(a==='add')d.names.push('');
+  else if(a==='rm'){d.names.splice(p,1);if(d.dealer>p)d.dealer--;d.dealer=Math.min(d.dealer,d.names.length-1)}
+  else if(a==='up'){[d.names[p-1],d.names[p]]=[d.names[p],d.names[p-1]];d.dealer=d.dealer===p?p-1:d.dealer===p-1?p:d.dealer}
+  else if(a==='start'){const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    G[id]={id,c:Date.now(),t:0,names:d.names.map((x,i)=>x.trim()||'Spieler '+(i+1)),dealer:d.dealer,plus:d.plus,rounds:[newRound(d.names.length)],end:false};cur=id;view='game';save(G[id]);up=true}
+  else if(a==='step'){const k=edit?edit.i+1:g.rounds.length,r=edit?edit.r:g.rounds[k-1],q=r[b.dataset.k],o=q[p];
+    q[p]=Math.min(k,Math.max(0,(o<0?0:o)+ +b.dataset.d));if(!edit)save(g)}
+  else if(a==='next'){const k=g.rounds.length,r=g.rounds[k-1];
+    if(r.s==='bid'){r.s='won';r.w=[...r.b]}
+    else{r.d=true;if(k===max(g))g.end=true;else g.rounds.push(newRound(g.names.length))}
+    save(g);up=true}
+  else if(a==='back'){const r=g.rounds[g.rounds.length-1];
+    if(r.s==='won')r.s='bid';else{g.rounds.pop();const q=g.rounds[g.rounds.length-1];q.d=false;q.s='won'}
+    save(g);up=true}
+  else if(a==='edit'){edit={i:p,r:cp(g.rounds[p])};up=true}
+  else if(a==='cancel'){edit=null}
+  else if(a==='saveedit'){g.rounds[edit.i]=edit.r;edit=null;save(g)}
+  else if(a==='stop'){if(was!=='stop')ask='stop';else{g.rounds=g.rounds.filter(r=>r.d);g.end=true;save(g);up=true}}
+  else if(a==='new'){fresh();view='setup';touched=true;up=true}
+  else if(a==='open'){cur=b.dataset.id;view='game';up=true}
+  else if(a==='del'){const id=b.dataset.id;if(was!==id)ask=id;else{delete G[id];dirty[id]=1;save()}}
+  draw();if(up)scrollTo(0,0);
+});
+
+const boot=s=>{if(s&&s.draft){draft=s.draft;view=s.view;cur=s.cur;edit=s.edit||null;touched=true;if(!G[cur]&&view==='game')resume()}else resume();draw()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({draft,view,cur,edit}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+(async()=>{try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){status('Nur auf diesem Gerät gespeichert');return}
+  try{db.collection('games').onSnapshot(merge,()=>status('Im Moment nur auf diesem Gerät gespeichert'))}catch(e){status('Im Moment nur auf diesem Gerät gespeichert')}
+  pump()})();
+}
+</script>
+</body>
+</html>
